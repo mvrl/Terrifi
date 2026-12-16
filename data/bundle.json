@@ -1,0 +1,149 @@
+{
+ "format": 2,
+ "order": 11,
+ "side": 2048,
+ "territories": 336742,
+ "places": 552305,
+ "none": 4294967295,
+ "cell_km2": 10.1340985491449,
+ "layers": [
+  "space",
+  "ground",
+  "climate"
+ ],
+ "field_file": "runs/variants/h11p14s/field.pt",
+ "commit": "d75e282",
+ "ground_parts": "assets/fields/ground/h11p14sph6hi64-parts.pt",
+ "climate_parts": "assets/fields/climate/h11p14sc8g-parts.pt",
+ "files": {
+  "run_starts": {
+   "type": "uint16",
+   "shape": [
+    4321070
+   ],
+   "bytes": 4556982
+  },
+  "run_territories": {
+   "type": "uint32",
+   "shape": [
+    4321070
+   ],
+   "bytes": 2506079
+  },
+  "rings": {
+   "type": "uint32",
+   "shape": [
+    8193
+   ],
+   "bytes": 23410
+  },
+  "space": {
+   "type": "int8",
+   "shape": [
+    336742,
+    64
+   ],
+   "bytes": 18401039
+  },
+  "space_scale": {
+   "type": "float32",
+   "shape": [
+    64
+   ],
+   "bytes": 279
+  },
+  "space_mix": {
+   "type": "float32",
+   "shape": [
+    64,
+    64
+   ],
+   "bytes": 15299
+  },
+  "ground": {
+   "type": "int8",
+   "shape": [
+    336742,
+    64
+   ],
+   "bytes": 4937295
+  },
+  "ground_scale": {
+   "type": "float32",
+   "shape": [
+    64
+   ],
+   "bytes": 273
+  },
+  "ground_mix": {
+   "type": "float32",
+   "shape": [
+    128,
+    128
+   ],
+   "bytes": 61613
+  },
+  "ground_standard": {
+   "type": "float32",
+   "shape": [
+    2,
+    64
+   ],
+   "bytes": 535
+  },
+  "climate": {
+   "type": "int8",
+   "shape": [
+    336742,
+    8
+   ],
+   "bytes": 2178490
+  },
+  "climate_scale": {
+   "type": "float32",
+   "shape": [
+    8
+   ],
+   "bytes": 52
+  },
+  "climate_mix": {
+   "type": "float32",
+   "shape": [
+    72,
+    44
+   ],
+   "bytes": 11990
+  },
+  "climate_standard": {
+   "type": "float32",
+   "shape": [
+    2,
+    64
+   ],
+   "bytes": 535
+  },
+  "colours": {
+   "type": "uint8",
+   "shape": [
+    336742,
+    3
+   ],
+   "bytes": 939826
+  },
+  "centres": {
+   "type": "float32",
+   "shape": [
+    336742,
+    2
+   ],
+   "bytes": 2283455
+  },
+  "places": {
+   "type": "int32",
+   "shape": [
+    1993657
+   ],
+   "bytes": 4644635
+  }
+ }
+}

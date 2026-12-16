@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TerriFi: Territory Fields of the Earth</title>
+<meta name="description" content="TerriFi is a compact, modular location encoder for the Earth: exact point, disk, and polygon queries on CPU, task-adaptive pooling, modular data layers, and local updates without drift.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400;8..144,500;8..144,600&family=Roboto+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..24,400,0..1,0&display=block">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+
+<header class="top-bar">
+  <a class="brand" href="#top"><span class="logo" aria-hidden="true"></span>TerriFi</a>
+  <nav>
+    <a href="#territories">Territories</a>
+    <a href="#integration">Integration</a>
+    <a href="#updates">Updates</a>
+    <a href="#scales">Scales</a>
+    <a href="#people">Population</a>
+    <a href="#twins">Similar regions</a>
+    <a href="#layers">Layers</a>
+    <a href="#results">Results</a>
+    <a href="#use">Use it</a>
+  </nav>
+</header>
+
+<main id="top">
+
+<section class="hero">
+  <p class="overline">Location Encoders · Earth Embeddings</p>
+  <h1>TerriFi: Territory Fields of the Earth</h1>
+  <p class="authors">Maan Qraitem<sup>1</sup> · Brian Wei<sup>1</sup> · Daniel Cher<sup>1</sup> · Eric Xing<sup>1</sup> · Isaac Corley<sup>2</sup> · Nathan Jacobs<sup>1</sup><br>
+    <span class="affil"><sup>1</sup>Washington University in St. Louis · <sup>2</sup>Taylor Geospatial</span></p>
+  <p class="lede"><strong>TerriFi</strong> is a compact, modular location encoder for the Earth. It
+    groups neighboring ~3&nbsp;km cells with similar satellite appearance into <strong>336,742
+    semantically coherent territories</strong>, each storing a short code decoded by a small shared
+    network (145&nbsp;MB, alongside a 407&nbsp;MB urban-focused <strong>TerriFi-Plus</strong>
+    variant).</p>
+  <div class="actions">
+    <a class="btn filled disabled" aria-disabled="true"><span class="ms">article</span>Paper</a>
+    <a class="btn tonal" href="https://github.com/mvrl/Terrifi"><span class="ms">code</span>Code</a>
+    <a class="btn tonal" href="https://huggingface.co/MVRL/Terrifi"><span class="ms">deployed_code</span>Weights</a>
+    <a class="btn tonal" href="https://github.com/mvrl/US-PolyBench"><span class="ms">polyline</span>US-PolyBench</a>
+  </div>
+  <div class="hero-caps">
+    <a class="cap" href="#integration">
+      <span class="ms">tune</span>
+      <div><b>Adaptive integration</b><span>Automatically emphasize the right parts of a region—like cities for income or farmland for crop yields—instead of averaging every square kilometer equally.</span></div>
+    </a>
+    <a class="cap" href="#updates">
+      <span class="ms">local_fire_department</span>
+      <div><b>Local updates</b><span>Refresh a single area when the Earth changes, such as after a wildfire, while leaving everywhere else untouched.</span></div>
+    </a>
+    <a class="cap" href="#scales">
+      <span class="ms">radar</span>
+      <div><b>Adaptive scales</b><span>What a location means depends on the task—read a single spot for land cover, a neighborhood for housing, or a wide region for climate.</span></div>
+    </a>
+    <a class="cap" href="#layers">
+      <span class="ms">layers</span>
+      <div><b>Modular layers</b><span>Add satellite imagery, ground-level photos, climate, or new sources as separate layers without retraining earlier ones.</span></div>
+    </a>
+  </div>
+</section>
+
+<section id="explore" class="card map-card">
+  <div class="card-head">
+    <div>
+      <h2>Explore the Earth in territories</h2>
+      <p class="muted">Similar colors mark similar landscapes. Drag the divider to compare territories with satellite imagery, or click any territory to inspect it.</p>
+    </div>
+  </div>
+  <div class="map-wrap">
+    <div id="map"></div>
+    <div id="divider" class="divider" hidden><span class="ms">drag_indicator</span></div>
+    <div class="map-chips" id="places"></div>
+    <div class="map-toolbar">
+      <div class="segmented" role="group" aria-label="View">
+        <button data-view="swipe" class="on"><span class="ms">compare</span>Swipe</button>
+        <button data-view="field"><span class="ms">layers</span>Field</button>
+        <button data-view="imagery"><span class="ms">satellite_alt</span>Imagery</button>
+      </div>
+    </div>
+    <div id="readout" class="readout" hidden></div>
+    <div id="loading" class="loading">
+      <div class="spinner" aria-hidden="true"></div>
+      <span id="loading-text">Loading global territories…</span>
+      <div class="linear"><div id="bar"></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="territories" class="card">
+  <div class="card-head">
+    <div>
+      <p class="section-num">01<span> / 07</span></p>
+      <h2>How it works: Territories</h2>
+      <p class="muted">Neighboring 3&nbsp;km cells with similar satellite appearance merge into <b>territories</b>—fine where the landscape shifts rapidly and broad over uniform terrain. Watch how TerriFi partitions Denver, the Rockies, and the eastern plains.</p>
+    </div>
+  </div>
+  <div class="stages" id="stages" role="group" aria-label="Stages"></div>
+  <figure class="pane stage-pane">
+    <canvas id="territory-canvas" aria-label="Denver: imagery, cells, territories"></canvas>
+    <figcaption id="stage-label">Sentinel-2, summer 2024</figcaption>
+    <button class="icon-btn replay" id="territory-replay" aria-label="Play again"><span class="ms">replay</span></button>
+  </figure>
+  <p class="stage-text" id="stage-text"></p>
+</section>
+
+<section id="integration" class="card">
+  <div class="card-head">
+    <div>
+      <p class="section-num">02<span> / 07</span></p>
+      <h2>Adaptive integration: Focus on what matters</h2>
+      <p class="muted">Income depends on cities, wheat yields on farmland, and timber on forests. Instead of averaging every square kilometer equally, <b>adaptive integration</b> learns how much each land type matters to a task.</p>
+    </div>
+  </div>
+  <div class="question" id="questions"></div>
+  <div class="panes duo">
+    <figure class="pane"><canvas id="by-area" aria-label="The region by area"></canvas>
+      <figcaption>Area average</figcaption></figure>
+    <figure class="pane"><canvas id="by-weight" aria-label="The region under the learned weights"></canvas>
+      <figcaption id="weighted-label">Adaptive integration</figcaption></figure>
+  </div>
+  <div class="duo summaries">
+    <div class="summary" id="area-summary"></div>
+    <div class="summary" id="weight-summary"></div>
+  </div>
+  <p class="note muted small">Weights are learned over TerriFi's 48 land types on US-PolyBench
+    training polygons (grouped here into mountain forest, plains, and city for display). On
+    socioeconomic tasks (10° spatial blocks), adaptive integration lifts TerriFi's R² from 0.402 to
+    0.505.</p>
+</section>
+
+<section id="updates" class="card">
+  <div class="card-head">
+    <div>
+      <p class="section-num">03<span> / 07</span></p>
+      <h2>Local updates: Refresh a wildfire, not the planet</h2>
+      <p class="muted" id="fire-lede">When a wildfire reshapes the land, TerriFi updates only the affected territories—leaving everywhere else unchanged so existing downstream models keep working with zero drift. Drag to compare a 2024 wildfire in Northern Alberta.</p>
+    </div>
+  </div>
+  <div class="panes compare-group" id="fire">
+    <figure class="pane compare" data-before="June 2024" data-after="October 2024">
+      <img src="data/fire/before.jpg" alt="Sentinel-2 before the fire, shortwave infrared" loading="lazy">
+      <img class="after" src="data/fire/after.jpg" alt="Sentinel-2 after the fire, shortwave infrared" loading="lazy">
+      <canvas class="outline"></canvas>
+      <figcaption>Sentinel-2, shortwave infrared</figcaption>
+    </figure>
+    <figure class="pane compare" data-before="Field before" data-after="Field, updated">
+      <img src="data/fire/field-before.png" alt="TerriFi before the update" loading="lazy">
+      <img class="after" src="data/fire/field-after.png" alt="TerriFi after the update" loading="lazy">
+      <canvas class="outline"></canvas>
+      <figcaption>TerriFi</figcaption>
+    </figure>
+  </div>
+  <div class="fire-stats" id="fire-stats"></div>
+</section>
+
+<section id="scales" class="card">
+  <div class="card-head">
+    <div>
+      <p class="section-num">04<span> / 07</span></p>
+      <h2>Adaptive scales: Read a place at the right scale</h2>
+      <p class="muted">Different tasks operate at different scales—some depend on the immediate spot, while others depend on the surrounding neighborhood or broader region. TerriFi lets each task query a location across multiple scales and automatically choose the one that works best.</p>
+    </div>
+  </div>
+  <div class="stages" id="scale-stages" role="group" aria-label="Scales"></div>
+  <div class="map-wrap scale-map">
+    <div id="scale-map" class="map"></div>
+    <button class="icon-btn replay" id="scale-replay" aria-label="Play again"><span class="ms">replay</span></button>
+    <div id="scale-loading" class="loading">
+      <div class="spinner" aria-hidden="true"></div>
+      <span id="scale-loading-text">Loading global territories…</span>
+    </div>
+  </div>
+  <div class="scale-sum" id="scale-sum">
+    <div class="scale-sum-head" id="scale-sum-head"></div>
+    <div class="scale-sum-row">
+      <canvas id="scale-shares" aria-label="Each territory's share of the disk"></canvas>
+      <span class="scale-equals">=</span>
+      <span class="scale-mix" id="scale-mix" title="The territories mixed by their shares"></span>
+    </div>
+    <div class="scale-sum-foot muted small"><span id="scale-sum-foot-left">each territory, by its share of the area</span><span>the mix</span></div>
+  </div>
+  <p class="stage-text" id="scale-text"></p>
+  <h3 class="scale-picks-title">Each task chooses its best scale</h3>
+  <div class="scale-picks" id="scale-picks"></div>
+  <p class="note muted small">The scale TerriFi selected most often for each benchmark via
+    cross-validation on training data, out of 125 evaluations (CoordBench: 5 seeds, 5 splits, 5 folds).
+    Click a task to preview its scale on the map, or click the map to move the point.</p>
+</section>
+
+<section id="people" class="card">
+  <div class="card-head">
+    <div>
+      <p class="section-num">05<span> / 07</span></p>
+      <h2>Population weighting: Spend detail where people live</h2>
+      <p class="muted">Adding an optional <b>population weight α</b> raises the cost of merging populated areas, shifting detail from sparsely populated land into cities under the same territory budget.</p>
+    </div>
+  </div>
+  <div class="people-control">
+    <label class="slider" for="people-slider"><span>Population weight α</span>
+      <input type="range" id="people-slider" min="0" max="5" step="1" value="0">
+      <output id="people-alpha">0</output></label>
+    <div class="people-ticks" id="people-ticks" aria-hidden="true"></div>
+  </div>
+  <div class="duo people-duo">
+    <div>
+      <div class="question people-chips" id="people-city-chips" role="group" aria-label="City"></div>
+      <figure class="pane people-pane" id="people-city">
+        <img class="field" alt="The city's territories at the chosen people weight">
+        <button class="inset-btn" aria-label="Show or hide Sentinel-2"><img class="inset" alt="Sentinel-2"></button>
+        <figcaption></figcaption>
+      </figure>
+    </div>
+    <div>
+      <div class="question people-chips" id="people-land-chips" role="group" aria-label="Open land"></div>
+      <figure class="pane people-pane" id="people-land">
+        <img class="field" alt="Open land's territories at the chosen people weight">
+        <button class="inset-btn" aria-label="Show or hide Sentinel-2"><img class="inset" alt="Sentinel-2"></button>
+        <figcaption></figcaption>
+      </figure>
+    </div>
+  </div>
+  <div class="chips-row people-scores" id="people-scores"></div>
+</section>
+
+<section id="twins" class="card">
+  <div class="card-head">
+    <div>
+      <p class="section-num">06<span> / 07</span></p>
+      <h2>Similar regions: Search the Earth by example</h2>
+      <p class="muted">Draw around any landscape: TerriFi snaps your sketch to natural territory boundaries and finds the 40 most similar regions on Earth using satellite imagery, ground photos, climate, or any combination.</p>
+    </div>
+  </div>
+  <div class="twins">
+    <div class="map-wrap">
+      <div id="twins-map" class="map"></div>
+      <div class="map-chips">
+        <button class="chip draw" id="twins-draw"><span class="ms">gesture</span>Draw a region</button>
+        <div class="segmented toggles" id="twins-layers" role="group" aria-label="Compare on"></div>
+      </div>
+      <div class="fetching" id="twins-fetch" hidden>
+        <span id="twins-fetch-text">Fetching the codes…</span>
+        <div class="linear"><div id="twins-fetch-bar"></div></div>
+      </div>
+      <div id="twins-loading" class="loading"><div class="spinner" aria-hidden="true"></div><span>Loading…</span></div>
+    </div>
+    <aside class="twins-panel">
+      <div class="twins-head"><h3 id="twins-title">Similar regions</h3>
+        <button class="icon-btn" id="twins-replay" aria-label="Play the example again" title="Play the example again"><span class="ms">replay</span></button></div>
+      <p class="muted small" id="twins-summary"></p>
+      <ol class="twins-list" id="twins-list"></ol>
+    </aside>
+  </div>
+</section>
+
+<section id="layers" class="card">
+  <div class="card-head">
+    <div>
+      <p class="section-num">07<span> / 07</span></p>
+      <h2>Modular layers: Add new data without retraining</h2>
+      <p class="muted">New data sources stack as independent layers on the same territories, leaving earlier layers frozen and unchanged.</p>
+    </div>
+  </div>
+  <div class="stages" id="layers-steps" role="group" aria-label="Layers"></div>
+  <figure class="pane layers-pane">
+    <svg id="layers-svg" role="img" aria-label="The satellite code and decoder, and each layer added on top"></svg>
+    <div class="layers-key"><span><span class="ms fit">local_fire_department</span>trained in this step</span>
+      <span><span class="ms frozen">ac_unit</span>frozen</span><span><i class="dash"></i>shared satellite code</span><span>bars to scale</span></div>
+  </figure>
+  <p class="stage-text muted" id="layers-text"></p>
+  <div class="layers-stored">
+    <span class="muted small">Stored per territory</span>
+    <div class="code-bar" id="layers-bar" aria-hidden="true"></div>
+    <span class="small" id="layers-total"></span>
+  </div>
+</section>
+
+<section id="results" class="card">
+  <div class="card-head">
+    <div>
+      <h2>Results</h2>
+      <p class="muted">At one-third the size of MIND+CP—the strongest published location
+        encoder—TerriFi outperforms prior encoders on every held-out point and regional benchmark,
+        with its largest gains in unseen geographic regions, and TerriFi-Plus pushes socioeconomic
+        performance further.</p>
+    </div>
+  </div>
+  <div class="results">
+    <div>
+      <h3>CoordBench <span class="muted">· points, 52 datasets</span></h3>
+      <p class="muted small">Mean across 52 point datasets (random splits and 10° held-out spatial blocks).</p>
+      <table class="data">
+        <thead><tr><th>Method</th><th>Socio. R² <small>rand</small></th><th><small>10°</small></th>
+          <th>Env. R² <small>rand</small></th><th><small>10°</small></th><th>Land cover % <small>rand</small></th><th><small>10°</small></th></tr></thead>
+        <tbody>
+          <tr><td>SatCLIP</td><td>0.432</td><td>0.006</td><td>0.691</td><td>0.534</td><td>63.8</td><td>55.0</td></tr>
+          <tr><td>TTE</td><td>0.474</td><td>0.063</td><td>0.796</td><td>0.682</td><td>66.2</td><td>58.2</td></tr>
+          <tr><td>GeoCLIP</td><td>0.480</td><td>0.200</td><td>0.706</td><td>0.572</td><td>63.5</td><td>56.0</td></tr>
+          <tr><td>Climplicit</td><td>0.508</td><td>0.013</td><td>0.802</td><td>0.651</td><td>66.7</td><td>57.1</td></tr>
+          <tr><td>MIND+CP</td><td>0.572</td><td>0.207</td><td>0.827</td><td>0.746</td><td>67.8</td><td>59.9</td></tr>
+          <tr class="ours"><td>TerriFi <small class="muted">145 MB</small></td><td>0.571</td><td>0.269</td><td><b>0.848</b></td><td><b>0.799</b></td><td>69.0</td><td><b>63.9</b></td></tr>
+          <tr class="ours"><td>TerriFi-Plus <small class="muted">407 MB</small></td><td><b>0.618</b></td><td><b>0.321</b></td><td><b>0.848</b></td><td>0.795</td><td><b>69.2</b></td><td>63.8</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <h3>US-PolyBench <span class="muted">· polygons, R²</span></h3>
+      <p class="muted small">Mean R² by category over U.S. ZIP-code and county unions (10° and 20° spatial
+        blocks): socioeconomic (census, health, housing) and environmental (forest maturity, forest
+        productivity, slope, crop yields).</p>
+      <table class="data">
+        <thead><tr><th>Method</th><th>Socio. <small>10°</small></th><th><small>20°</small></th><th>Env. <small>10°</small></th><th><small>20°</small></th></tr></thead>
+        <tbody>
+          <tr><td>SatCLIP</td><td>0.148</td><td>0.059</td><td>0.292</td><td>0.080</td></tr>
+          <tr><td>TTE</td><td>0.157</td><td>0.032</td><td>0.338</td><td>0.113</td></tr>
+          <tr><td>GeoCLIP</td><td>0.380</td><td>0.303</td><td>0.354</td><td>0.162</td></tr>
+          <tr><td>Climplicit</td><td>0.160</td><td>0.007</td><td>0.308</td><td>0.072</td></tr>
+          <tr><td>MIND+CP</td><td>0.334</td><td>0.256</td><td>0.390</td><td>0.160</td></tr>
+          <tr class="ours"><td>TerriFi, plain average</td><td>0.402</td><td>0.334</td><td>0.458</td><td>0.315</td></tr>
+          <tr class="ours"><td>+ adaptive integration</td><td><b>0.505</b></td><td>0.428</td><td>0.523</td><td>0.378</td></tr>
+          <tr class="ours"><td>TerriFi-Plus, plain average</td><td>0.417</td><td>0.347</td><td>0.473</td><td>0.330</td></tr>
+          <tr class="ours"><td>+ adaptive integration</td><td>0.500</td><td><b>0.429</b></td><td><b>0.525</b></td><td><b>0.389</b></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="use" class="card">
+  <div class="card-head">
+    <div>
+      <h2>Use TerriFi</h2>
+      <p class="muted">Query points, disks, and arbitrary polygons from a single 145&nbsp;MB model
+        (or the 407&nbsp;MB urban-focused TerriFi-Plus)—fast even on a laptop CPU.</p>
+    </div>
+  </div>
+  <div class="snippets">
+    <figure class="snippet">
+      <figcaption><span class="step">1</span>Install<span class="lang">shell</span>
+        <button class="copy" aria-label="Copy"><span class="ms">content_copy</span></button></figcaption>
+      <pre><code><span class="p">$ </span><span class="f">pip</span> install git+https://github.com/mvrl/Terrifi.git</code></pre>
+    </figure>
+    <figure class="snippet">
+      <figcaption><span class="step">2</span>Load and query<span class="lang">python</span>
+        <button class="copy" aria-label="Copy"><span class="ms">content_copy</span></button></figcaption>
+      <pre><code><span class="k">import</span> terrifi
+model = terrifi.<span class="f">load</span>()                           <span class="c"># TerriFi (145 MB, default)</span>
+<span class="c"># model = terrifi.load(&quot;terrifi-plus&quot;)           # TerriFi-Plus (407 MB, urban-focused)</span>
+
+values = model.<span class="f">points</span>(lat, lon)                  <span class="c"># (n, 1580): satellite | ground | climate</span>
+scales = model.<span class="f">multiscale</span>(lat, lon)              <span class="c"># dict: &quot;point&quot;, &quot;20km&quot;, &quot;80km&quot;, &quot;320km&quot; -&gt; (n, 1580)</span>
+means = model.<span class="f">regions</span>(polygons)                  <span class="c"># (m, 1580): exact area means over any polygons</span>
+features = model.<span class="f">region_features</span>(polygons)       <span class="c"># (m, 3241): mean, std, quantiles, and log area</span></code></pre>
+    </figure>
+    <figure class="snippet">
+      <figcaption><span class="step">3</span>Fit a task-adaptive probe<span class="lang">python</span>
+        <button class="copy" aria-label="Copy"><span class="ms">content_copy</span></button></figcaption>
+      <pre><code><span class="c"># works on any point or polygon dataset</span>
+<span class="k">from</span> terrifi.scales <span class="k">import</span> AdaptiveScaleRidge
+<span class="k">from</span> terrifi.integration <span class="k">import</span> AdaptiveIntegration
+probe = <span class="f">AdaptiveScaleRidge</span>().<span class="f">fit</span>(model.<span class="f">multiscale</span>(lat_train, lon_train), y_train)
+ai = <span class="f">AdaptiveIntegration</span>(model).<span class="f">fit</span>(train_polygons, y_train)</code></pre>
+    </figure>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-head"><div><h2>Citation</h2></div></div>
+  <p class="muted small" style="text-align:center">The BibTeX entry will be added when the paper is on arXiv.</p>
+</section>
+
+</main>
+
+<footer>
+  Imagery: <a href="https://s2maps.eu">Sentinel-2 cloudless 2023</a> by EOX IT Services GmbH
+  (modified Copernicus Sentinel data 2023). Powered by TerriFi running live in your browser.
+</footer>
+
+<script type="module" src="./app.js"></script>
+<script type="module" src="./territories.js"></script>
+<script type="module" src="./scales.js"></script>
+<script type="module" src="./integration.js"></script>
+<script type="module" src="./compare.js"></script>
+<script type="module" src="./twins.js"></script>
+<script type="module" src="./layers.js"></script>
+<script type="module" src="./people.js"></script>
+</body>
+</html>

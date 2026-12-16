@@ -1,0 +1,205 @@
+{
+ "alphas": [
+  0.0,
+  0.1,
+  0.25,
+  0.5,
+  0.75,
+  0.9
+ ],
+ "km": 80,
+ "places": [
+  {
+   "name": "Paris",
+   "slug": "paris",
+   "kind": "city",
+   "centre": [
+    48.86,
+    2.35
+   ],
+   "counts": [
+    26,
+    50,
+    97,
+    158,
+    200,
+    229
+   ]
+  },
+  {
+   "name": "Delhi",
+   "slug": "delhi",
+   "kind": "city",
+   "centre": [
+    28.61,
+    77.21
+   ],
+   "counts": [
+    30,
+    161,
+    247,
+    345,
+    406,
+    438
+   ]
+  },
+  {
+   "name": "Lagos",
+   "slug": "lagos",
+   "kind": "city",
+   "centre": [
+    6.52,
+    3.38
+   ],
+   "counts": [
+    26,
+    80,
+    129,
+    180,
+    219,
+    235
+   ]
+  },
+  {
+   "name": "Chicago",
+   "slug": "chicago",
+   "kind": "city",
+   "centre": [
+    41.88,
+    -87.63
+   ],
+   "counts": [
+    27,
+    45,
+    64,
+    102,
+    149,
+    172
+   ]
+  },
+  {
+   "name": "Mongolian steppe",
+   "slug": "mongolian-steppe",
+   "kind": "land",
+   "centre": [
+    46.5,
+    104.0
+   ],
+   "counts": [
+    28,
+    26,
+    22,
+    15,
+    9,
+    5
+   ]
+  },
+  {
+   "name": "Siberian taiga",
+   "slug": "siberian-taiga",
+   "kind": "land",
+   "centre": [
+    60.0,
+    100.0
+   ],
+   "counts": [
+    28,
+    24,
+    21,
+    17,
+    9,
+    4
+   ]
+  },
+  {
+   "name": "Amazon",
+   "slug": "amazon",
+   "kind": "land",
+   "centre": [
+    -5.0,
+    -63.0
+   ],
+   "counts": [
+    28,
+    26,
+    21,
+    15,
+    10,
+    6
+   ]
+  },
+  {
+   "name": "Outback",
+   "slug": "outback-australia",
+   "kind": "land",
+   "centre": [
+    -25.0,
+    134.0
+   ],
+   "counts": [
+    24,
+    20,
+    19,
+    14,
+    12,
+    9
+   ]
+  }
+ ],
+ "scores": [
+  {
+   "alpha": 0.0,
+   "socio": 0.0,
+   "socio_wins": "0/25",
+   "env": 0.0,
+   "env_wins": "0/25",
+   "land": 0.0,
+   "land_wins": "0/25"
+  },
+  {
+   "alpha": 0.1,
+   "socio": 0.0075,
+   "socio_wins": "19/25",
+   "env": 0.0022,
+   "env_wins": "16/25",
+   "land": -0.0834,
+   "land_wins": "8/25"
+  },
+  {
+   "alpha": 0.25,
+   "socio": 0.0129,
+   "socio_wins": "23/25",
+   "env": 0.0014,
+   "env_wins": "12/25",
+   "land": -0.1154,
+   "land_wins": "7/25"
+  },
+  {
+   "alpha": 0.5,
+   "socio": 0.0214,
+   "socio_wins": "25/25",
+   "env": -0.003,
+   "env_wins": "4/25",
+   "land": -0.2691,
+   "land_wins": "3/25"
+  },
+  {
+   "alpha": 0.75,
+   "socio": 0.0279,
+   "socio_wins": "25/25",
+   "env": -0.0036,
+   "env_wins": "7/25",
+   "land": -0.2784,
+   "land_wins": "3/25"
+  },
+  {
+   "alpha": 0.9,
+   "socio": 0.0274,
+   "socio_wins": "24/25",
+   "env": -0.0073,
+   "env_wins": "3/25",
+   "land": -0.5076,
+   "land_wins": "1/25"
+  }
+ ]
+}
