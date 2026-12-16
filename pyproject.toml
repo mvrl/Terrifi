@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "terrifi"
+version = "0.1.0"
+description = "TerriFi: territory fields of the Earth. A compact location encoder with exact point, disk, and polygon queries, adaptive-scale points, and adaptive integration."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+dependencies = [
+  "numpy>=1.24",
+  "scipy>=1.10",
+  "torch>=2.1",
+  "shapely>=2.0",
+  "safetensors>=0.4",
+  "huggingface_hub>=0.32",
+]
+
+[project.optional-dependencies]
+fit = ["pandas>=2.0", "pyarrow>=14"]        # fitting TerriFi (and a GPU): MP-16's tables
+benchmarks = ["pandas>=2.0", "pyarrow>=14"] # US-PolyBench and CoordBench
+dev = ["pytest", "ruff"]
+
+[project.scripts]
+terrifi = "terrifi.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "."]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["E501"]
