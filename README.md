@@ -1,7 +1,7 @@
 <h1 align="center">TerriFi: Territory Fields of the Earth</h1>
 
 <p align="center">
-  <a href="https://terrifi.vercel.app"><img src="https://img.shields.io/badge/Website-Interactive%20Demo-2b6cb0?style=flat-square" alt="Website"></a>
+  <a href="https://mvrl.github.io/Terrifi/"><img src="https://img.shields.io/badge/Website-Interactive%20Demo-2b6cb0?style=flat-square" alt="Website"></a>
   <a href="#"><img src="https://img.shields.io/badge/arXiv-Paper-b31b1b?style=flat-square" alt="Paper"></a>
   <a href="https://huggingface.co/MVRL/Terrifi"><img src="https://img.shields.io/badge/Hugging%20Face-Models-ffd21e?style=flat-square" alt="Hugging Face"></a>
   <a href="https://github.com/mvrl/US-PolyBench"><img src="https://img.shields.io/badge/GitHub-US--PolyBench-24292f?style=flat-square&logo=github" alt="US-PolyBench"></a>
