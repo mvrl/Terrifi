@@ -145,7 +145,7 @@ async function search(rings, name) {
   $("twins-summary").textContent = "Searching…";
   const field = await fullField();
   const query = field.regionCells(rings);
-  if (!query.size) { $("twins-summary").textContent = "No land found inside your drawing—try sketching over land."; return; }
+  if (!query.size) { $("twins-summary").textContent = "No land found inside your drawing. Try sketching over land."; return; }
   const started = performance.now();
   const r = await field.twins(query, { layers: [...ui.on] });
   if (mine !== ui.searches) return;

@@ -11,11 +11,11 @@ const STAGES = [
   { name: "Satellite", ms: 720, label: "Sentinel-2, summer 2024",
     text: "Start with satellite imagery. TerriFi learns from embeddings of 21.6 million Sentinel-2 chips worldwide." },
   { name: "Cells", ms: 1200, label: "3 km global grid",
-    text: "Tile the sphere with equal-area HEALPix cells (~3 km across): CELLS cells here, ~50 million worldwide." },
+    text: "Tile the Earth with equal-area HEALPix cells (~3 km across): CELLS cells here, and about 50 million worldwide." },
   { name: "Merge", ms: 2100, label: "Coherent territories",
-    text: "Merge neighboring cells that look alike into territories—fine where landscapes shift quickly, broad where they stay uniform (TERRITORIES here, 336,742 worldwide)." },
+    text: "Merge neighboring cells that look alike into territories. They stay small where the terrain varies and grow wide over uniform plains (TERRITORIES here, 336,742 worldwide)." },
   { name: "Embeddings", ms: 1100, label: "TerriFi embeddings",
-    text: "Store one compact code per territory and decode it with a small shared network. Similar colors indicate similar places." },
+    text: "Store one compact code per territory and decode it with a small shared network. Similar colors indicate similar landscapes." },
 ];
 
 const canvas = $("territory-canvas");

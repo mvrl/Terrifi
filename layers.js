@@ -10,9 +10,9 @@ const LAYERS = [
   { name: "Satellite", icon: "satellite_alt", from: "21.6M Sentinel-2 chips", code: 64, out: 768, decoder: "D", what: "satellite embedding",
     text: "Start with the satellite base: one 64-number code per territory and a shared decoder D trained on 21.6M Sentinel-2 chips." },
   { name: "Photos", icon: "photo_camera", from: "2.7M outdoor photos", code: 64, out: 768, decoder: "H", what: "photo embedding",
-    text: "Add ground-level photos (MP-16 CLIP embeddings) as an independent layer. Only the new photo codes and decoder H are trained; the satellite layer stays frozen." },
+    text: "Add ground-level photos (MP-16 CLIP embeddings) as a separate layer. Only the new photo codes and decoder H are trained; the satellite layer stays frozen." },
   { name: "Climate", icon: "thermostat", from: "CHELSA, 1981–2010", code: 8, out: 44, decoder: "H", what: "climate statistics",
-    text: "Add climate the same way—just 8 numbers per territory decoding to 44 seasonal statistics—without touching satellite or photo embeddings." },
+    text: "Add climate the same way, storing just 8 numbers per territory to decode 44 seasonal statistics, without touching the satellite or photo layers." },
   { name: "Next layer", icon: "add", from: "Any geolocated data", code: null, out: null, decoder: "H", what: "",
     text: "Any new geospatial signal plugs in the same way, extending the model without retraining or disturbing earlier layers." },
 ];

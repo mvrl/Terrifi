@@ -39,9 +39,9 @@
     <span class="affil"><sup>1</sup>Washington University in St. Louis · <sup>2</sup>Taylor Geospatial</span></p>
   <p class="lede"><strong>TerriFi</strong> is a compact, modular location encoder for the Earth. It
     groups neighboring ~3&nbsp;km cells with similar satellite appearance into <strong>336,742
-    semantically coherent territories</strong>, each storing a short code decoded by a small shared
-    network (145&nbsp;MB, alongside a 407&nbsp;MB urban-focused <strong>TerriFi-Plus</strong>
-    variant).</p>
+    semantically coherent territories</strong>, each represented by a short code and decoded by a
+    small shared network (145&nbsp;MB, alongside the 407&nbsp;MB urban-focused
+    <strong>TerriFi-Plus</strong>).</p>
   <div class="actions">
     <a class="btn filled disabled" aria-disabled="true"><span class="ms">article</span>Paper</a>
     <a class="btn tonal" href="https://github.com/mvrl/Terrifi"><span class="ms">code</span>Code</a>
@@ -51,19 +51,19 @@
   <div class="hero-caps">
     <a class="cap" href="#integration">
       <span class="ms">tune</span>
-      <div><b>Adaptive integration</b><span>Automatically emphasize the right parts of a region—like cities for income or farmland for crop yields—instead of averaging every square kilometer equally.</span></div>
+      <div><b>Adaptive integration</b><span>Focus polygon averages on the parts of a region that matter to your task, such as cities for income or farmland for crop yields, rather than weighting every square kilometer equally.</span></div>
     </a>
     <a class="cap" href="#updates">
       <span class="ms">local_fire_department</span>
-      <div><b>Local updates</b><span>Refresh a single area when the Earth changes, such as after a wildfire, while leaving everywhere else untouched.</span></div>
+      <div><b>Local updates</b><span>Refresh a single region when the Earth changes, such as after a wildfire, while leaving the rest of the globe untouched.</span></div>
     </a>
     <a class="cap" href="#scales">
       <span class="ms">radar</span>
-      <div><b>Adaptive scales</b><span>What a location means depends on the task—read a single spot for land cover, a neighborhood for housing, or a wide region for climate.</span></div>
+      <div><b>Adaptive scales</b><span>Different tasks happen at different scales. Query a single point for land cover, a neighborhood for housing, or a broad region for climate.</span></div>
     </a>
     <a class="cap" href="#layers">
       <span class="ms">layers</span>
-      <div><b>Modular layers</b><span>Add satellite imagery, ground-level photos, climate, or new sources as separate layers without retraining earlier ones.</span></div>
+      <div><b>Modular layers</b><span>Add satellite imagery, ground photos, climate, or new data as independent layers without retraining earlier ones.</span></div>
     </a>
   </div>
 </section>
@@ -72,7 +72,7 @@
   <div class="card-head">
     <div>
       <h2>Explore the Earth in territories</h2>
-      <p class="muted">Similar colors mark similar landscapes. Drag the divider to compare territories with satellite imagery, or click any territory to inspect it.</p>
+      <p class="muted">Similar colors show similar landscapes. Drag the divider to compare territories with satellite imagery, or click any territory to inspect it.</p>
     </div>
   </div>
   <div class="map-wrap">
@@ -100,7 +100,7 @@
     <div>
       <p class="section-num">01<span> / 07</span></p>
       <h2>How it works: Territories</h2>
-      <p class="muted">Neighboring 3&nbsp;km cells with similar satellite appearance merge into <b>territories</b>—fine where the landscape shifts rapidly and broad over uniform terrain. Watch how TerriFi partitions Denver, the Rockies, and the eastern plains.</p>
+      <p class="muted">Neighboring 3&nbsp;km cells with similar satellite appearance merge into <b>territories</b> that stay fine where the landscape changes quickly and grow large over uniform terrain. Watch how TerriFi partitions Denver, the Rockies, and the eastern plains.</p>
     </div>
   </div>
   <div class="stages" id="stages" role="group" aria-label="Stages"></div>
@@ -117,7 +117,7 @@
     <div>
       <p class="section-num">02<span> / 07</span></p>
       <h2>Adaptive integration: Focus on what matters</h2>
-      <p class="muted">Income depends on cities, wheat yields on farmland, and timber on forests. Instead of averaging every square kilometer equally, <b>adaptive integration</b> learns how much each land type matters to a task.</p>
+      <p class="muted">Income depends on cities, wheat yields on farmland, and timber on forests. Instead of averaging every square kilometer equally, <b>adaptive integration</b> learns how much each land type matters for a given task.</p>
     </div>
   </div>
   <div class="question" id="questions"></div>
@@ -142,7 +142,7 @@
     <div>
       <p class="section-num">03<span> / 07</span></p>
       <h2>Local updates: Refresh a wildfire, not the planet</h2>
-      <p class="muted" id="fire-lede">When a wildfire reshapes the land, TerriFi updates only the affected territories—leaving everywhere else unchanged so existing downstream models keep working with zero drift. Drag to compare a 2024 wildfire in Northern Alberta.</p>
+      <p class="muted" id="fire-lede">When a wildfire reshapes the land, TerriFi updates only the territories inside the burn area. Everywhere else stays unchanged, so existing downstream models keep working with zero drift. Drag to compare a 2024 wildfire in Northern Alberta.</p>
     </div>
   </div>
   <div class="panes compare-group" id="fire">
@@ -167,7 +167,7 @@
     <div>
       <p class="section-num">04<span> / 07</span></p>
       <h2>Adaptive scales: Read a place at the right scale</h2>
-      <p class="muted">Different tasks operate at different scales—some depend on the immediate spot, while others depend on the surrounding neighborhood or broader region. TerriFi lets each task query a location across multiple scales and automatically choose the one that works best.</p>
+      <p class="muted">Different tasks operate at different spatial scales. Some depend on the exact spot, while others depend on the surrounding neighborhood or wider region. TerriFi queries a location across multiple scales and lets each task pick the scale that works best.</p>
     </div>
   </div>
   <div class="stages" id="scale-stages" role="group" aria-label="Scales"></div>
@@ -201,7 +201,7 @@
     <div>
       <p class="section-num">05<span> / 07</span></p>
       <h2>Population weighting: Spend detail where people live</h2>
-      <p class="muted">Adding an optional <b>population weight α</b> raises the cost of merging populated areas, shifting detail from sparsely populated land into cities under the same territory budget.</p>
+      <p class="muted">By default, TerriFi treats all land equally. Adding an optional <b>population weight α</b> shifts territory detail from sparsely populated areas into cities while keeping the total territory count fixed.</p>
     </div>
   </div>
   <div class="people-control">
@@ -236,7 +236,7 @@
     <div>
       <p class="section-num">06<span> / 07</span></p>
       <h2>Similar regions: Search the Earth by example</h2>
-      <p class="muted">Draw around any landscape: TerriFi snaps your sketch to natural territory boundaries and finds the 40 most similar regions on Earth using satellite imagery, ground photos, climate, or any combination.</p>
+      <p class="muted">Sketch around any place of interest. TerriFi snaps your rough outline to natural territory borders and retrieves the 40 most similar regions on Earth using satellite imagery, ground photos, climate, or any combination.</p>
     </div>
   </div>
   <div class="twins">
@@ -266,7 +266,7 @@
     <div>
       <p class="section-num">07<span> / 07</span></p>
       <h2>Modular layers: Add new data without retraining</h2>
-      <p class="muted">New data sources stack as independent layers on the same territories, leaving earlier layers frozen and unchanged.</p>
+      <p class="muted">New data sources stack as independent layers on top of the same territories, leaving earlier layers frozen and untouched.</p>
     </div>
   </div>
   <div class="stages" id="layers-steps" role="group" aria-label="Layers"></div>
@@ -287,10 +287,10 @@
   <div class="card-head">
     <div>
       <h2>Results</h2>
-      <p class="muted">At one-third the size of MIND+CP—the strongest published location
-        encoder—TerriFi outperforms prior encoders on every held-out point and regional benchmark,
-        with its largest gains in unseen geographic regions, and TerriFi-Plus pushes socioeconomic
-        performance further.</p>
+      <p class="muted">At one-third the size of MIND+CP (the strongest published location
+        encoder), TerriFi beats prior encoders on every held-out point and regional benchmark,
+        with its largest gains in unseen regions. TerriFi-Plus pushes socioeconomic accuracy even
+        further.</p>
     </div>
   </div>
   <div class="results">
@@ -339,7 +339,7 @@
     <div>
       <h2>Use TerriFi</h2>
       <p class="muted">Query points, disks, and arbitrary polygons from a single 145&nbsp;MB model
-        (or the 407&nbsp;MB urban-focused TerriFi-Plus)—fast even on a laptop CPU.</p>
+        (or the 407&nbsp;MB urban-focused TerriFi-Plus), fast even on a laptop CPU.</p>
     </div>
   </div>
   <div class="snippets">

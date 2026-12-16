@@ -13,10 +13,10 @@ const IMAGERY = "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2023_3857/defa
 const HOME = { lat: 39.7392, lng: -104.9903, name: "Denver" };
 const D2R = Math.PI / 180;
 const STEPS = [
-  { name: "Point", km: 0, text: "At a point, TerriFi reads the code of the territory it falls in—capturing crisp local detail." },
-  { name: "20 km", km: 20, text: "Zoom out to a 20 km disk: the exact area-weighted average of the territories inside." },
-  { name: "80 km", km: 80, text: "At 80 km, the same exact weighted sum spans more territories—with nothing extra trained or stored per scale." },
-  { name: "320 km", km: 320, text: "At 320 km, TerriFi summarizes the broad region in one fast sum over territories, each decoded once." },
+  { name: "Point", km: 0, text: "At a single point, TerriFi reads the code of the territory it falls in, capturing crisp local detail." },
+  { name: "20 km", km: 20, text: "Zoom out to a 20 km disk for the exact area-weighted average of the territories inside." },
+  { name: "80 km", km: 80, text: "At 80 km, the same exact weighted sum spans more territories, with nothing extra trained or stored per scale." },
+  { name: "320 km", km: 320, text: "At 320 km, TerriFi summarizes the broad region in one fast sum over territories, decoding each only once." },
 ];
 const PICKS = [  // question, the step it picks, evaluations of 125
   { q: "Land cover", src: "GLANCE", step: 0, n: 125 },
