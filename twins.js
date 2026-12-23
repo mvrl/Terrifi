@@ -8,9 +8,12 @@
 import { Field } from "./lib/field.js";
 import { fieldLayer } from "./lib/layer.js";
 import { lightField } from "./light.js";
+import { candidateCount } from "./candidates.js";
 
 const IMAGERY = "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2023_3857/default/g/{z}/{y}/{x}.jpg";
 const EMPTY = { type: "FeatureCollection", features: [] };
+const TWINS = 20;  // the twins shown: the nearest, so all of them hold up
+const DEFAULT_LAYERS = ["space", "ground"];  // compared on a drawing unless the visitor picks others
 const OWN = 65535;  // the drawn place's index in the layer's state (twins are 1, 2, ...)
 const LAYERS = [["space", "Satellite", "satellite_alt"], ["ground", "Photos", "photo_camera"], ["climate", "Climate", "thermostat"]];
 const $ = (id) => document.getElementById(id);
@@ -18,7 +21,7 @@ const km2 = (a) => (a >= 1e6 ? `${(a / 1e6).toFixed(2)}M km²` : a >= 1e4 ? `${M
 const where = ([lat, lon]) => `${Math.abs(lat).toFixed(1)}°${lat >= 0 ? "N" : "S"} ${Math.abs(lon).toFixed(1)}°${lon >= 0 ? "E" : "W"}`;
 const point = ([lat, lon], properties) => ({ type: "Feature", properties, geometry: { type: "Point", coordinates: [lon, lat] } });
 
-const ui = { on: new Set(["space", "ground"]), drawing: false, sketch: null, rings: null, r: null, name: "", searches: 0, demo: 0 };
+const ui = { on: new Set(DEFAULT_LAYERS), demoLayers: false, drawing: false, sketch: null, rings: null, r: null, name: "", searches: 0, demo: 0 };
 let map, light, layer, full = null;
 
 /** The whole world across the map: where twins anywhere can be seen. */
@@ -77,7 +80,7 @@ function fullField() {
 
 const areaOf = (cells) => cells * light.meta.cell_km2;
 
-/** An answer `{ own, centre, cells, twins: [{ centre, cells, match, territories }] }` on the map
+/** An answer `{ own, centre, cells, candidates, twins: [{ centre, cells, match, territories }] }` on the map
  * (its first `shown` twins) and in the list. */
 function show(r, name, shown = r.twins.length) {
   Object.assign(ui, { r, name, twinOf: new Map() });
@@ -109,15 +112,15 @@ function list() {
   const { r } = ui;
   const area = areaOf(r.cells);
   $("twins-title").textContent = ui.name;
-  $("twins-summary").textContent = `${km2(area)} · ${r.twins.length} twins · compared on ${LAYERS.filter(([k]) => ui.on.has(k)).map(([, w]) => w.toLowerCase()).join(", ")}`;
-  const item = (rank, centre, cells, title, score) => `
+  $("twins-summary").textContent = `${km2(area)} · the ${r.twins.length} closest of ${r.candidates.toLocaleString()} places of similar size · compared on ${LAYERS.filter(([k]) => ui.on.has(k)).map(([, w]) => w.toLowerCase()).join(", ")}`;
+  const item = (rank, centre, cells, title) => `
     <li data-rank="${rank}" class="${rank < 0 ? "own" : ""}">
       <img loading="lazy" alt="" src="${thumbnail(centre, areaOf(cells))}">
-      <div><div class="title"><span>${title}</span>${score ?? ""}</div>
+      <div><div class="title"><span>${title}</span></div>
       <div class="meta">${km2(areaOf(cells))} · ${where(centre)}</div></div>
     </li>`;
   $("twins-list").innerHTML = item(-1, r.centre, r.cells, ui.name)
-    + r.twins.map((t, k) => item(k, t.centre, t.cells, `Twin ${k + 1}`, `<span class="score">${Math.round(100 * t.match)}%</span>`)).join("");
+    + r.twins.map((t, k) => item(k, t.centre, t.cells, `Twin ${k + 1}`)).join("");
 }
 
 function select(rank, fly) {
@@ -144,16 +147,26 @@ async function search(rings, name) {
   const mine = ++ui.searches;  // a newer search replaces this one's answer
   $("twins-summary").textContent = "Searching…";
   const field = await fullField();
-  const query = field.regionCells(rings);
-  if (!query.size) { $("twins-summary").textContent = "No land found inside your drawing. Try sketching over land."; return; }
-  const started = performance.now();
-  const r = await field.twins(query, { layers: [...ui.on] });
   if (mine !== ui.searches) return;
-  show({ own: [...r.own], centre: r.centre, cells: r.cells,
+  const query = field.regionCells(rings);
+  if (!query.size) { clear(); $("twins-summary").textContent = "No land found inside your drawing. Try sketching over land."; return; }
+  const started = performance.now();
+  const r = await field.twins(query, { layers: [...ui.on], keep: TWINS });
+  if (mine !== ui.searches) return;
+  show({ own: [...r.own], centre: r.centre, cells: r.cells, candidates: candidateCount(field.places, r.own, query.keys(), r.cells),
     twins: r.twins.map((t) => ({ ...t, territories: [...field.places.territories(t.place)] })) }, name);
   $("twins-summary").textContent += ` · ${((performance.now() - started) / 1000).toFixed(1)} s`;
   await wait(900);  // the drawn place a moment, then the world: the twins are anywhere
   if (mine === ui.searches && !ui.drawing) map.flyTo({ ...world(), duration: 2600 });
+}
+
+/** No answer: the previous one taken off the map and the list (a drawing with no land). */
+function clear() {
+  Object.assign(ui, { r: null, rings: null });
+  layer.set({ visible: false });
+  map.getSource("places").setData(EMPTY);
+  $("twins-title").textContent = "Similar regions";
+  $("twins-list").replaceChildren();
 }
 
 // --- Drawing ------------------------------------------------------------------------------------
@@ -163,6 +176,10 @@ function setDrawing(on) {
   $("twins-draw").classList.toggle("on", on);
   $("twins-draw").lastChild.textContent = on ? "Click and drag around a region…" : "Draw a region";
   map.getCanvas().style.cursor = on ? "crosshair" : "";
+  if (on && ui.demoLayers) {  // the example's layers were its own: a drawing starts from the default
+    Object.assign(ui, { on: new Set(DEFAULT_LAYERS), demoLayers: false });
+    layerChips();
+  }
   if (on) { map.dragPan.disable(); map.touchZoomRotate.disable(); fullField(); }
   else { map.dragPan.enable(); map.touchZoomRotate.enable(); map.touchZoomRotate.disableRotation(); }
 }
@@ -209,6 +226,7 @@ function layerChips() {
     b.onclick = () => {
       if (ui.on.has(key) && ui.on.size === 1) return;  // something must be compared
       ui.on.has(key) ? ui.on.delete(key) : ui.on.add(key);
+      ui.demoLayers = false;  // the visitor's choice, kept for drawings
       layerChips();
       if (ui.rings) search(ui.rings, ui.name);
     };
@@ -249,7 +267,7 @@ async function sketchOn(ring, ms, still) {
  * twins nearby as they appear one after another, then out to the whole world. */
 async function demo(example) {
   const mine = ++ui.demo, still = () => mine === ui.demo;
-  ui.on = new Set(example.layers);
+  Object.assign(ui, { on: new Set(example.layers), demoLayers: true });
   ui.rings = [example.ring];
   layerChips();
   const view = example.view ? [example.view.slice(0, 2), example.view.slice(2)] : [[-170, -60], [180, 75]];

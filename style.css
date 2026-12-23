@@ -242,10 +242,7 @@ footer { max-width: 1120px; margin: 0 auto; padding: 8px 16px 40px; color: var(-
 .twins-list li.own { box-shadow: inset 3px 0 0 #4dd9ff; }
 .twins-list img { width: 56px; height: 56px; border-radius: 8px; object-fit: cover; background: #0b0f14; }
 .twins-list .title { display: flex; justify-content: space-between; font-weight: 500; font-size: 14px; }
-.twins-list .score { color: #b07d00; font-variant-numeric: tabular-nums; }
 .twins-list .meta { font-size: 12px; color: var(--on-surface-variant); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .twins-list .score { color: #ffd34d; } }
-:root[data-theme="dark"] .twins-list .score { color: #ffd34d; }
 
 /* layers: the paper's Figure 2(c) redrawn, a step per layer */
 :root { --frozen: #5d8fb0; --fitting: #e8743b; }
