@@ -2,7 +2,7 @@
 
 <p align="center">
   <a href="https://mvrl.github.io/Terrifi/"><img src="https://img.shields.io/badge/Website-Interactive%20Demo-2b6cb0?style=flat-square" alt="Website"></a>
-  <a href="#"><img src="https://img.shields.io/badge/arXiv-Paper-b31b1b?style=flat-square" alt="Paper"></a>
+  <a href="https://arxiv.org/abs/2612.27792"><img src="https://img.shields.io/badge/arXiv-2612.27792-b31b1b?style=flat-square" alt="arXiv"></a>
   <a href="https://huggingface.co/MVRL/Terrifi"><img src="https://img.shields.io/badge/Hugging%20Face-Models-ffd21e?style=flat-square" alt="Hugging Face"></a>
   <a href="https://github.com/mvrl/US-PolyBench"><img src="https://img.shields.io/badge/GitHub-US--PolyBench-24292f?style=flat-square&logo=github" alt="US-PolyBench"></a>
 </p>
@@ -202,6 +202,17 @@ terrifi assemble work/ terrifi.safetensors
 
 - **CoordBench (52 point tasks):** setup and commands in [`benchmarks/coordbench`](benchmarks/coordbench).
 - **US-PolyBench (7 polygon tasks):** setup and commands in [`benchmarks/uspolybench`](benchmarks/uspolybench).
+
+## Citation
+
+```bibtex
+@article{qraitem2026terrifi,
+  title   = {TerriFi: Territory Fields of the Earth},
+  author  = {Qraitem, Maan and Wei, Brian and Cher, Daniel and Xing, Eric and Corley, Isaac and Jacobs, Nathan},
+  journal = {arXiv preprint arXiv:2612.27792},
+  year    = {2026}
+}
+```
 
 ## License
 
